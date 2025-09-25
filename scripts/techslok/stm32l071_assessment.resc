@@ -1,39 +1,29 @@
 # Configuration for STM32L073RZTx emulation using the L071 base
-# $bin = @/path/to/your/compiled/NUCLEO_L073RZ_techslok_assignment.elf
-# $bin = /home/shardul/Work/Job_Contract_Applications_process/TechShlok/001_assignment_impl/source/NUCLEO_L073RZ/Debug/NUCLEO_L073RZ_techslok_assignment.elf
-$bin = NUCLEO_L073RZ_techslok_assignment.elf
+$bin = @scripts/techslok/NUCLEO_L073RZ_techslok_assignment.elf
+$py_file = @scripts/techslok/mpu6050_model.py
 
-# 0. Load and execute the Python file to define the class.
-# We explicitly load the Python engine and execute the file using 'exec'.
-
-include @scripts/techslok/mpu6050_model.py # Path to the python mock file
-
-# 1. Load the target machine
+# 1. Load the target machine.
 i @platforms/cpus/stm32l071.repl
 
-# 2. Add peripherals (Connect MPU6050 to the MCU's I2C1 peripheral)
-# 'i2c1' is the instance name defined in the platform/cpus/stm32l071.repl
-# Mock MPU6050 connected to I2C1 (Address 0x68 << 1 = 0xD0)
-mpu6050: Python.MPU6050 @ i2c1 0x68
+# 2. Load the firmware and configure frequency (using simplified syntax).
+sysbus LoadELF $bin
+sysbus.nvic Frequency 32000000
+emulation SetGlobalQuantum "10s"
 
-# Simulated LED connected to PA5
-led_pin: GPIO.LED @ gpioPortA 5
+# 3. Connect the UART (This will open the console window).
+showAnalyzer usart2
 
-# Simulated Button connected to PC13 (The EXTI line configured in firmware)
-button_pin: GPIO.Button @ gpioPortC 13
-
-# 3. Load the firmware
-machine LoadELF $bin
-
-# 4. Connect the UART to the console
-LogWriter.Terminal Open "uart" usart2
-
-# 5. Set the clock source for SysTick and the time scale for the simulation
-cpu.nvic SetSystickFrequency 32000000
-emulation SetGlobalHotsync 10 # Speed up simulation for 10s intervals
-
-# 6. Initial configuration and start
-start
+# 4. PAUSE for manual device creation and start command.
+echo "-----------------------------------------------------------------------------------"
+echo "ATTENTION: MANUAL DEVICE CREATION AND START REQUIRED in the Monitor window."
+echo "Execute the 4 commands below, then type 's' to start emulation."
+echo "-----------------------------------------------------------------------------------"
+echo "1. alias led_pin new GPIO.LED @gpioPortA 5"
+echo "2. alias button_pin new GPIO.Button @gpioPortC 13"
+echo "3. python @(read @$py_file)"
+echo "4. alias mpu6050 new Python.MPU6050 @i2c1 0x68"
+echo "-----------------------------------------------------------------------------------"
+pause
 
 # --- Interactive Commands for Testing ---
 # (Run these in the Renode Monitor)
