@@ -2,15 +2,15 @@
 # $bin = @/path/to/your/compiled/NUCLEO_L073RZ_techslok_assignment.elf
 # $bin = /home/shardul/Work/Job_Contract_Applications_process/TechShlok/001_assignment_impl/source/NUCLEO_L073RZ/Debug/NUCLEO_L073RZ_techslok_assignment.elf
 $bin = NUCLEO_L073RZ_techslok_assignment.elf
-$mock_mpu_py = @mpu6050_model.py # Path to the python mock file
+$mock_mpu_py = @scripts/techslok/mpu6050_model.py # Path to the python mock file
 
 # 1. Load the target machine
 i @platforms/cpus/stm32l071.repl
 
-# 2. Add peripherals
+# 2. Add peripherals (Connect MPU6050 to the MCU's I2C1 peripheral)
+# 'i2c1' is the instance name defined in the platform/cpus/stm32l071.repl
 # Mock MPU6050 connected to I2C1 (Address 0x68 << 1 = 0xD0)
-i2c1.i2c: I2C.I2CConnector @ sysbus 
-mpu6050: Python.MPU6050 @ i2c1.i2c 0x68
+mpu6050: Python.MPU6050 @ i2c1 0x68
 
 # Simulated LED connected to PA5
 led_pin: GPIO.LED @ gpioPortA 5
