@@ -1,0 +1,27 @@
+# run_firmware.resc
+
+# Reference the system bus for easier commands
+using sysbus
+
+# Create the virtual machine
+mach create "STM32F4_Discovery"
+
+# Load the platform description for the board (this is from the file you mentioned)
+machine LoadPlatformDescription @platforms/boards/stm32f4_discovery-kit.repl
+
+# --- IMPORTANT ---
+# Set the path to YOUR compiled firmware file.
+# This path is relative to where you run the 'renode' command.
+# For a standard CubeIDE project, it will be in the 'Debug' or 'Release' folder.
+$bin?=@scripts/techslok/STM32F407VGT6.elf
+
+# Load your firmware into the machine's memory
+sysbus LoadELF $bin
+
+# Open an analyzer (a pop-up window) for USART2, which we configured in our firmware
+showAnalyzer sysbus.usart2
+
+echo "Start the execution with:"
+echo "(STM32F4_Discovery) start"
+echo "Check the LED state repeatedly using:"
+echo "(STM32F4_Discovery) sysbus.gpioPortD.UserLED State"
