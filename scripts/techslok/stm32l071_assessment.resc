@@ -2,7 +2,11 @@
 # $bin = @/path/to/your/compiled/NUCLEO_L073RZ_techslok_assignment.elf
 # $bin = /home/shardul/Work/Job_Contract_Applications_process/TechShlok/001_assignment_impl/source/NUCLEO_L073RZ/Debug/NUCLEO_L073RZ_techslok_assignment.elf
 $bin = NUCLEO_L073RZ_techslok_assignment.elf
-$mock_mpu_py = @scripts/techslok/mpu6050_model.py # Path to the python mock file
+
+# 0. Load and execute the Python file to define the class.
+# We explicitly load the Python engine and execute the file using 'exec'.
+
+include @scripts/techslok/mpu6050_model.py # Path to the python mock file
 
 # 1. Load the target machine
 i @platforms/cpus/stm32l071.repl
