@@ -5,7 +5,7 @@ $bin = NUCLEO_L073RZ_techslok_assignment.elf
 $mock_mpu_py = @mpu6050_model.py # Path to the python mock file
 
 # 1. Load the target machine
-using "platforms/cpus/stm32l071.repl" 
+i @platforms/cpus/stm32l071.repl
 
 # 2. Add peripherals
 # Mock MPU6050 connected to I2C1 (Address 0x68 << 1 = 0xD0)
