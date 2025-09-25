@@ -1,13 +1,11 @@
-from enum import Enum
-
+# REMOVE: from enum import Enum
 from pyon.bus import BusHook, HookType
 from pyon.model import Peripheral
 from pyon.model.sensor import ISensor
 
-# Define MPU6050 registers we interact with
-class MpuRegisters(Enum):
-    PWR_MGMT_1 = 0x6B
-    ACCEL_XOUT_H = 0x3B # Start of 14-byte read
+# Define MPU6050 registers as constants (replacing Enum)
+MPU_PWR_MGMT_1_REG = 0x6B
+MPU_ACCEL_XOUT_H_REG = 0x3B # Start of 14-byte read
 
 class MPU6050(Peripheral, ISensor):
     def __init__(self, model):
@@ -22,11 +20,11 @@ class MPU6050(Peripheral, ISensor):
         self.raw_gyro_z = int(self.gyro_z * 131)
 
     def read(self, offset, size):
-        if offset == MpuRegisters.PWR_MGMT_1.value:
+        if offset == MPU_PWR_MGMT_1_REG:
             # Read PWR_MGMT_1: Return status based on mock state
             return 0x00 if not self.sleep else 0x40 # 0x40 is SLEEP bit
 
-        if offset == MpuRegisters.ACCEL_XOUT_H.value:
+        if offset == MPU_ACCEL_XOUT_H_REG:
             # Simulate the 14-byte data burst (Accel X/Y/Z, Temp, Gyro X/Y/Z)
             data = [
                 (self.raw_accel_x >> 8) & 0xFF, self.raw_accel_x & 0xFF, # Accel X
@@ -43,6 +41,6 @@ class MPU6050(Peripheral, ISensor):
         return [0] * size
 
     def write(self, offset, size, value):
-        if offset == MpuRegisters.PWR_MGMT_1.value and size == 1:
+        if offset == MPU_PWR_MGMT_1_REG and size == 1:
             # MPU6050 init writes 0x00 (WAKEUP)
             self.sleep = (value[0] & 0x40) != 0 # Check SLEEP bit
